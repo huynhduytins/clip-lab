@@ -19,22 +19,39 @@ services:
     ports: ["6379:6379"]
     volumes: [redisdata:/data]
 
-  # minio:
-  #   image: minio/minio
-  #   command: server /data --console-address ":9001"
-  #   environment:
-  #     MINIO_ROOT_USER: ${S3_ACCESS_KEY}
-  #     MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
-  #   ports: ["9000:9000", "9001:9001"]
-  #   volumes: [miniodata:/data]
+  minio:
+    image: quay.io/minio/aistor/minio:latest
+    container_name: clip-lab-minio
+    command: server /mnt/data --console-address ":9001" --license /minio.license
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/mnt/data
+      - ./minio.license:/minio.license:ro
+    restart: unless-stopped
 
-  # minio-init
-  #   image: minio/mc
-  #   depends_on: [minio]
-  #   entrypoint: >
-  #     /bin/sh -c "
-  #     until mc alias set local http://minio:9000 ${S3_ACCESS_KEY} ${S3_SECRET_KEY}; do sleep 1; done;
-  #     mc mb -p local/${S3_BUCKET};
-  #     exit 0;"
+  minio-init:
+    image: quay.io/minio/aistor/mc:latest
+    container_name: clip-lab-minio-init
+    depends_on:
+      - minio
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET}
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      until mc alias set local http://minio:9000 "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY"; do
+        echo "Waiting for AIStor..."
+        sleep 2
+      done
+
+      mc mb --ignore-existing local/$$S3_BUCKET
+      echo "Bucket $$S3_BUCKET is ready"
+    restart: "no"
 
 volumes: { pgdata: {}, redisdata: {}, miniodata: {} }
