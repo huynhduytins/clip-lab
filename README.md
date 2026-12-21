@@ -2,15 +2,6 @@
 
 A video clip platform built as a pnpm + Turborepo monorepo.
 
-## Tech stack
-
-| Area           | Tools                                                    |
-| -------------- | -------------------------------------------------------- |
-| Web (`apps/web`) | React 19, Vite, Tailwind CSS v4, shadcn/ui, Biome      |
-| API (`apps/api`) | NestJS 10, Passport (local + JWT), Jest                |
-| Infrastructure | PostgreSQL 16, Redis 7, MinIO AIStor (S3-compatible storage) |
-| Tooling        | pnpm workspaces, Turborepo, Docker Compose               |
-
 ## Project structure
 
 ```text
