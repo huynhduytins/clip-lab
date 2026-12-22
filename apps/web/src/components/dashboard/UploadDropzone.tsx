@@ -1,5 +1,8 @@
+import { useState, type DragEvent } from 'react'
+
 type UploadDropzoneProps = {
-  onUploadClick?: () => void
+  onFiles: (files: File[]) => void
+  onUploadClick: () => void
 }
 
 function UploadIcon() {
@@ -18,12 +21,41 @@ function UploadIcon() {
   )
 }
 
-export function UploadDropzone({ onUploadClick }: UploadDropzoneProps) {
+export function UploadDropzone({ onFiles, onUploadClick }: UploadDropzoneProps) {
+  const [isDragging, setIsDragging] = useState(false)
+
+  const handleDragOver = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault()
+    setIsDragging(true)
+  }
+
+  const handleDragLeave = (event: DragEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDragging(false)
+    }
+  }
+
+  const handleDrop = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault()
+    setIsDragging(false)
+    const files = Array.from(event.dataTransfer.files)
+    if (files.length > 0) onFiles(files)
+  }
+
   return (
-    <section className="rounded-3xl border border-dashed border-slate-700 bg-slate-900/40 px-4 py-14 text-center sm:px-6">
+    <section
+      className={`rounded-3xl border border-dashed px-4 py-14 text-center transition sm:px-6 ${
+        isDragging ? 'border-violet-400 bg-violet-500/10' : 'border-slate-700 bg-slate-900/40'
+      }`}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
       <div className="mx-auto flex max-w-md flex-col items-center gap-4">
         <UploadIcon />
-        <p className="text-sm text-slate-400">Drag files and folders to upload.</p>
+        <p className="text-sm text-slate-400">
+          {isDragging ? 'Drop to upload' : 'Drag video files here to upload.'}
+        </p>
         <button
           className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
           onClick={onUploadClick}

@@ -11,12 +11,20 @@ export type ShareLink = {
 }
 
 export type VideoAsset = {
+  key: string
+  fileName: string
+  size: number
+  uploadedAt: string
+  url: string
+}
+
+export type UploadStatus = 'pending' | 'uploading' | 'done' | 'error'
+
+export type UploadTask = {
   id: string
-  title: string
-  duration: string
-  resolution: string
-  size: string
-  updatedAt: string
-  status: 'Ready' | 'Processing'
-  thumbnailColor: string
+  fileName: string
+  size: number
+  progress: number
+  status: UploadStatus
+  error?: string
 }

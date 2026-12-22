@@ -1,6 +1,7 @@
 type DashboardHeaderProps = {
   title: string
   visibleFieldsCount: number
+  onUploadClick: () => void
 }
 
 type HeaderChipProps = {
@@ -18,7 +19,7 @@ function HeaderChip({ label }: HeaderChipProps) {
   )
 }
 
-export function DashboardHeader({ title, visibleFieldsCount }: DashboardHeaderProps) {
+export function DashboardHeader({ title, visibleFieldsCount, onUploadClick }: DashboardHeaderProps) {
   return (
     <header className="flex flex-col gap-3 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
@@ -36,6 +37,7 @@ export function DashboardHeader({ title, visibleFieldsCount }: DashboardHeaderPr
         </button>
         <button
           className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-500"
+          onClick={onUploadClick}
           type="button"
         >
           Upload
